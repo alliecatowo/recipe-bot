@@ -605,14 +605,14 @@ wheels = [
 
 [[package]]
 name = "instaloader"
-version = "4.16"
+version = "4.16.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0b/8e/7e602450eb5460af3ba4c8bfc6e5dce57a085872889de6d2b35ee329f366/instaloader-4.16.tar.gz", hash = "sha256:85c2abedc0a3933cfa7c054661a2fba4bb8a03547e746f571fa503bea1aed331", size = 74108, upload-time = "2026-10-26T21:38:12.419Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/61/c05ba30457c2c125980a8953cc32324087b49f7cc482731afa4e9acecca6/instaloader-4.16.1.tar.gz", hash = "sha256:5613cbe1bf1f24c19c955e3fd063ada9809ec442da76e9b4753bb1bf817d21ac", size = 74752, upload-time = "2026-11-29T16:54:49.887Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/96/e7/4ecfef2a49a869a27a314883804133a9937313b25e5fb679af04e5aa6839/instaloader-4.16-py3-none-any.whl", hash = "sha256:92824be2c64793097f0fb97e9e4a150516996a594cc25b795abd6976263eaa93", size = 75193, upload-time = "2026-10-26T21:38:11.377Z" },
+    { url = "https://files.pythonhosted.org/packages/08/f2/5ceb906ede1467d50c19f12170df106437f6ca83154b1cfa3897a993a06e/instaloader-4.16.1-py3-none-any.whl", hash = "sha256:b32f1b0ace9fc0ac78a7e4b75f2f26f440daa89a129ba07e88817bdfb4b3e38e", size = 75823, upload-time = "2026-11-29T16:54:48.818Z" },
 ]
 
 [[package]]
@@ -979,7 +979,7 @@ wheels = [
 
 [[package]]
 name = "openai"
-version = "3.58.0"
+version = "3.61.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -989,9 +989,9 @@ dependencies = [
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ba/cb/7753707676a915df954b8239da0b4a1604b523bb2de32943fcb4053f60a6/openai-3.58.0.tar.gz", hash = "sha256:8b9f4a166d6860a04f26e34de0ae9aa3f267cbe6da2df4ad7d4cfa8483f540b2", size = 2426883, upload-time = "2026-11-23T19:02:34.682Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/f9/782171a4e15424c02df5de4bd1beb57363887065c3bc5b58b2086b8ae10f/openai-3.61.0.tar.gz", hash = "sha256:8a43220fd5c0325a2d1bd1dcfc5dd30898313cf6e889dfb57d5467fb000421d0", size = 2443165, upload-time = "2026-11-30T21:22:30.971Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/1c/dbc26f566956128efc770f5971816da93ec5439f0fc7a1fa43eac5261420/openai-3.58.0-py3-none-any.whl", hash = "sha256:23b139676d0d43239209e94e13d3564c0a2b33d6ef3408e74bb1fece98e66d7d", size = 2453113, upload-time = "2026-11-23T19:02:32.159Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/11/2a454666d336b0e35f58e552aa45edc03a6f9e18012465b9e39aa0314418/openai-3.61.0-py3-none-any.whl", hash = "sha256:4a89e02f1076c46b95c8e8c7ab86626b9c4f4ab4fa326943c49d1f764947ada1", size = 2457885, upload-time = "2026-11-30T21:22:27.848Z" },
 ]
 
 [[package]]
