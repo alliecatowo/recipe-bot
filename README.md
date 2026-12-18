@@ -1,5 +1,7 @@
 # Recipe Bot
 
+[![CI](https://github.com/alliecatowo/recipe-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/alliecatowo/recipe-bot/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Turn an Instagram cooking video into a written recipe. Give it a post URL and it downloads the video, transcribes the audio with Whisper, asks GPT whether the post really contains a recipe, extracts the title, ingredients, steps and tags as structured JSON, and files the result in a cookbook (Firestore and Firebase Storage, or plain files with `--local`).
 
 ```console
