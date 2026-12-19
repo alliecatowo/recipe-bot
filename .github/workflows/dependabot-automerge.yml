@@ -1,13 +1,20 @@
 name: Dependabot auto-merge
 
-# Standard pattern from GitHub's docs ("Automating Dependabot with GitHub Actions").
-# Patch and minor updates are approved and set to auto-merge; GitHub then merges
-# them only once the branch's REQUIRED status checks pass (see the `require-ci`
-# ruleset), so a PR that breaks CI never lands. Major updates are labelled and
-# left for a human. pull_request_target is safe here: this job never checks out
-# or runs code from the PR, it only reads Dependabot's metadata.
+# Patch and minor updates are set to auto-merge; GitHub merges them only
+# once the branch rules (approval and any required status checks) are satisfied.
+# Major updates are labelled and left for a human.
+# Approval: this job deliberately never approves. The ApprovaBot GitHub App, which
+# is not a workflow in this repo, reviews Dependabot PRs and supplies the approval
+# the branch ruleset requires.
+# Trigger: pull_request, because pull_request_target runs fail at startup here.
+# Token: read-only by default on Dependabot runs, and raised by the permissions
+# block below. GitHub's docs: "You can use the `permissions` key in your workflow
+# to increase the access for the token."
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions
+# Observed: alliecatowo/jupyterlite-web-mcp#135, a pull_request run enabled auto-merge.
+# This job holds a write token, so it must never check out or run code from the PR.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -17,6 +24,8 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: Fetch Dependabot metadata
@@ -25,10 +34,9 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Approve and enable auto-merge (patch and minor)
+      - name: Enable auto-merge (patch and minor)
         if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
         run: |
-          gh pr review --approve "$PR_URL" || echo "approval not possible, relying on required checks only"
           gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
@@ -37,7 +45,7 @@ jobs:
       - name: Label major updates for manual review
         if: steps.metadata.outputs.update-type == 'version-update:semver-major'
         run: |
-          gh label create major-update --color D93F0B --description "Major version bump, needs a human" 2>/dev/null || true
+          gh label create major-update --color D93F0B --description "Major version bump, needs a human" --force
           gh pr edit "$PR_URL" --add-label major-update
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
