@@ -23,6 +23,8 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: Fetch Dependabot metadata
@@ -42,9 +44,8 @@ jobs:
       - name: Label major updates for manual review
         if: steps.metadata.outputs.update-type == 'version-update:semver-major'
         run: |
-          gh label create major-update --color D93F0B --description "Major version bump, needs a human" 2>/dev/null || true
+          gh label create major-update --color D93F0B --description "Major version bump, needs a human" --force
           gh pr edit "$PR_URL" --add-label major-update
         env:
-          GH_REPO: ${{ github.repository }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
