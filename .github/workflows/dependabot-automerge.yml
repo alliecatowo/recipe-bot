@@ -1,44 +1,56 @@
 name: Dependabot auto-merge
 
-# Standard pattern from GitHub's docs ("Automating Dependabot with GitHub Actions").
-# Patch and minor updates are approved and set to auto-merge; GitHub then merges
-# them only once the branch's REQUIRED status checks pass (see the `require-ci`
-# ruleset), so a PR that breaks CI never lands. Major updates are labelled and
-# left for a human. pull_request_target is safe here: this job never checks out
-# or runs code from the PR, it only reads Dependabot's metadata.
+# Patch and minor updates are set to auto-merge. GitHub completes the merge only
+# when the branch rules are met: one approving review, plus whichever status
+# checks the ruleset marks as required (CI that is not required does not hold it).
+# Major updates are labelled and left for a human.
+#
+# Approval: this job deliberately never approves. The approval comes from the
+# ApprovaBot GitHub App (configured outside this repo) or from a person.
+#
+# Token: read-only by default on Dependabot-triggered `pull_request` runs; the
+# `permissions` key raises it. See "Changing GITHUB_TOKEN permissions":
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions
+#
+# This job holds a write token, so it must never check out or run code from the PR.
+# The job is gated on the PR author, as in GitHub's Dependabot examples.
+#
+# "Allow auto-merge" must be on in the repository settings. If it is off, the
+# merge step fails visibly and the PR waits for a manual merge.
+
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   dependabot:
     runs-on: ubuntu-latest
     if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write # enable auto-merge
+      pull-requests: write # merge, label (also covers creating the label)
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Approve and enable auto-merge (patch and minor)
+      - name: Enable auto-merge (patch and minor)
         if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
-        run: |
-          gh pr review --approve "$PR_URL" || echo "approval not possible, relying on required checks only"
-          gh pr merge --auto --squash "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge --auto --squash "$PR_URL"
 
+      # An "already exists" error here is expected and harmless: existing labels are
+      # left as they are, and the edit below fails if the label is really missing.
       - name: Label major updates for manual review
         if: steps.metadata.outputs.update-type == 'version-update:semver-major'
         run: |
-          gh label create major-update --color D93F0B --description "Major version bump, needs a human" 2>/dev/null || true
+          gh label create major-update --color D93F0B --description "Major version bump, needs a human" ||
+            echo "Label not created; continuing."
           gh pr edit "$PR_URL" --add-label major-update
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
