@@ -1,13 +1,13 @@
 name: Dependabot auto-merge
 
-# Standard pattern from GitHub's docs ("Automating Dependabot with GitHub Actions").
-# Patch and minor updates are approved and set to auto-merge; GitHub then merges
-# them only once the branch's REQUIRED status checks pass (see the `require-ci`
-# ruleset), so a PR that breaks CI never lands. Major updates are labelled and
-# left for a human. pull_request_target is safe here: this job never checks out
-# or runs code from the PR, it only reads Dependabot's metadata.
+# Patch and minor updates are set to auto-merge; GitHub merges them only
+# once the branch rules (approval and any required status checks) are satisfied.
+# Major updates are labelled and left for a human.
+# Runs on pull_request because pull_request_target is blocked by default on public
+# repos. The permissions block raises Dependabot's otherwise read-only token, so
+# this job must never check out or run code from the PR.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -25,10 +25,9 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Approve and enable auto-merge (patch and minor)
+      - name: Enable auto-merge (patch and minor)
         if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
         run: |
-          gh pr review --approve "$PR_URL" || echo "approval not possible, relying on required checks only"
           gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
