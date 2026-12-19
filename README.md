@@ -7,7 +7,7 @@ Turn Instagram cooking videos into structured, actionable Markdown recipes. Pass
 
 ![Recipe Bot CLI help output showing --debug, --local, and post_urls arguments](docs/media/preview.webp)
 
-A browser UI is planned; today this is a Python CLI tool. [recipe-bot on allisons.dev](https://allisons.dev/projects/recipe-bot/)
+A browser UI is planned; today this is a Python CLI tool.
 
 ## Features
 
