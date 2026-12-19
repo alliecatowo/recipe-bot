@@ -3,9 +3,13 @@ name: Dependabot auto-merge
 # Patch and minor updates are set to auto-merge; GitHub merges them only
 # once the branch rules (approval and any required status checks) are satisfied.
 # Major updates are labelled and left for a human.
-# Runs on pull_request because pull_request_target is blocked by default on public
-# repos. The permissions block raises Dependabot's otherwise read-only token, so
-# this job must never check out or run code from the PR.
+# This job does not approve the PR: the approval the branch ruleset requires
+# comes from ApprovaBot's review.
+# It runs on pull_request because pull_request_target runs fail at startup in this
+# public repo. Dependabot's token is read-only by default there; the permissions
+# block below raises it, as documented at
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions
+# This job must never check out or run code from the PR.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
