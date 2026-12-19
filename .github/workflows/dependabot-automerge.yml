@@ -3,13 +3,15 @@ name: Dependabot auto-merge
 # Patch and minor updates are set to auto-merge; GitHub merges them only
 # once the branch rules (approval and any required status checks) are satisfied.
 # Major updates are labelled and left for a human.
-# This job does not approve the PR: the approval the branch ruleset requires
-# comes from ApprovaBot's review.
-# It runs on pull_request because pull_request_target runs fail at startup in this
-# public repo. Dependabot's token is read-only by default there; the permissions
-# block below raises it, as documented at
+# Approval: this job deliberately never approves. The ApprovaBot GitHub App, which
+# is not a workflow in this repo, reviews Dependabot PRs and supplies the approval
+# the branch ruleset requires.
+# Trigger: pull_request, because pull_request_target runs fail at startup here.
+# Token: read-only by default on Dependabot runs, and raised by the permissions
+# block below. GitHub's docs: "You can use the `permissions` key in your workflow
+# to increase the access for the token."
 # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions
-# This job must never check out or run code from the PR.
+# This job holds a write token, so it must never check out or run code from the PR.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -43,5 +45,6 @@ jobs:
           gh label create major-update --color D93F0B --description "Major version bump, needs a human" 2>/dev/null || true
           gh pr edit "$PR_URL" --add-label major-update
         env:
+          GH_REPO: ${{ github.repository }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
